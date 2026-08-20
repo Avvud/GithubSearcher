@@ -1,6 +1,5 @@
 package com.example.retrofiapp
 
-import android.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,10 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,10 +23,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.retrofiapp.Data.GitEvent
 import com.example.retrofiapp.Model.GitRepo
 
 @Composable
-fun RepoCard(repo: GitRepo, modifier: Modifier = Modifier) {
+fun RepoCard(
+    repo: GitRepo,
+    isFavorite: Boolean,
+    onEvent: (GitEvent) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -33,12 +41,12 @@ fun RepoCard(repo: GitRepo, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(16.dp)
         ) {
             Text(
-                text = repo.fullName,
+                text = repo.fullName ?: "Unknown",
                 style = MaterialTheme.typography.headlineSmall
             )
             Text(
-                text = repo.description,
-                style= MaterialTheme.typography.bodySmall
+                text = repo.description ?: "",
+                style = MaterialTheme.typography.bodySmall
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -53,10 +61,24 @@ fun RepoCard(repo: GitRepo, modifier: Modifier = Modifier) {
                     text = "${repo.stars} stars",
                     style = MaterialTheme.typography.bodyMedium
                 )
+                Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = "${repo.forks} forks",
-                    style=MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
                 )
+                IconButton(onClick = {
+                    if (isFavorite) {
+                        onEvent(GitEvent.DeleteRepo(repo))
+                    } else {
+                        onEvent(GitEvent.SaveRepo(repo))
+                    }
+                }) {
+                    Icon(
+                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
+                        tint = if (isFavorite) Color.Red else Color.Gray
+                    )
+                }
             }
         }
     }

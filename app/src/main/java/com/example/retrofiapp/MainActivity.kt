@@ -8,22 +8,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -33,12 +25,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.retrofiapp.Model.GitRepo
+import com.example.retrofiapp.Data.AppDatabase
+import com.example.retrofiapp.Data.GitEvent
 import com.example.retrofiapp.Model.GitResponse
 import com.example.retrofiapp.ui.theme.RetrofiappTheme
 
@@ -57,8 +54,21 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Reposcreen(modifier: Modifier = Modifier) {
-    val gitViewModel: GitViewModel = viewModel()
+    val context = LocalContext.current
+    val db = AppDatabase.getDatabase(context)
+    val dao = db.favoriteRepositoryDao()
+
+    val gitViewModel: GitViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return GitViewModel(dao) as T
+            }
+        }
+    )
+
     val gitUiState = gitViewModel.gitUiState
+    val favorites by gitViewModel.favorites.collectAsState()
+    val favoriteIds = favorites.map { it.id }.toSet()
 
     Scaffold(
         topBar = {
@@ -77,6 +87,8 @@ fun Reposcreen(modifier: Modifier = Modifier) {
                 is GitUiState.Loading -> LoadingScreen(modifier = Modifier.fillMaxSize())
                 is GitUiState.Success -> ResultScreen(
                     repo = gitUiState.repo,
+                    favoriteIds = favoriteIds,
+                    onEvent = gitViewModel::onEvent,
                     modifier = Modifier.fillMaxSize()
                 )
                 is GitUiState.Error -> ErrorScreen(
@@ -123,15 +135,23 @@ fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ResultScreen(repo: GitResponse, modifier: Modifier = Modifier) {
+fun ResultScreen(
+    repo: GitResponse,
+    favoriteIds: Set<Long>,
+    onEvent: (GitEvent) -> Unit,
+    modifier: Modifier = Modifier
+) {
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(repo.items) { item ->
-            RepoCard(repo = item)
+            RepoCard(
+                repo = item,
+                isFavorite = favoriteIds.contains(item.id),
+                onEvent = onEvent
+            )
         }
     }
 }
-
