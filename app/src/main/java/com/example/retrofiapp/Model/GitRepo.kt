@@ -13,6 +13,6 @@ data class GitRepo(
     val description: String?,
     @SerializedName("stargazers_count") val stars: Int,
     val forks: Int,
-    //@SerializedName("html_url")val url: String
+    @SerializedName("html_url")val url: String
 
 )

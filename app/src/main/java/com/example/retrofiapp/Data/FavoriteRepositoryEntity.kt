@@ -11,5 +11,6 @@ data class FavoriteRepositoryEntity(
     val fullName: String,
     val description: String?,
     val forks: Int,
-    val stars: Int
+    val stars: Int,
+    val url: String
 )

@@ -1,5 +1,9 @@
 package com.example.retrofiapp.Composable
 
+import android.R.attr.text
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -22,9 +28,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.retrofiapp.Model.GitEvent
 import com.example.retrofiapp.Model.GitRepo
+import androidx.core.net.toUri
 
 @Composable
 fun RepoCard(
@@ -48,7 +57,24 @@ fun RepoCard(
                 text = repo.description ?: "",
                 style = MaterialTheme.typography.bodySmall
             )
+
+            val context = LocalContext.current
             Spacer(modifier = Modifier.height(8.dp))
+            Button(
+                onClick ={
+                val intent = Intent(
+                    Intent.ACTION_VIEW,
+                    repo.url.toUri()
+                )
+                context.startActivity(intent)
+                },
+                shape = ButtonDefaults.shape,
+                colors = ButtonDefaults.buttonColors(),
+
+            ) {
+
+                Text("Open Git Repo")
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.Star,

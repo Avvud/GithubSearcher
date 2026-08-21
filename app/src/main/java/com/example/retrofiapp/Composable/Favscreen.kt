@@ -30,7 +30,7 @@ fun FavScreen(
                 description = entity.description,
                 stars = entity.stars,
                 forks = entity.forks,
-                //url = entity.url
+                url = entity.url
             )
             RepoCard(
                 repo = repo,
