@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Favorite
@@ -23,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -104,26 +106,44 @@ fun RepoScreen(modifier: Modifier = Modifier) {
                 .padding(innerPadding),
             color = MaterialTheme.colorScheme.background
         ) {
-            if (showFavorites) {
-                FavScreen(
-                    favorites = favorites,
-                    favoriteIds = favoriteIds,
-                    onEvent = gitViewModel::onEvent,
-                    modifier = Modifier.fillMaxSize()
+            val textFieldState =rememberTextFieldState()
+            Column() {
+                OutlinedTextField(
+                    value = gitViewModel.repoName,
+                    onValueChange = {gitViewModel.onRepoNameChange(it)},
+                    label = { Text("Label") }
                 )
-            } else {
-                when (gitUiState) {
-                    is GitUiState.Loading -> LoadingScreen(modifier = Modifier.fillMaxSize())
-                    is GitUiState.Success -> ResultScreen(
-                        repo = gitUiState.repo,
+                Button(
+                    onClick = {
+                        gitViewModel.searchRepo(
+                            textFieldState.text.toString()
+                        )
+                    }
+                ) {
+                    Text("Search")
+                }
+                if (showFavorites) {
+                    FavScreen(
+                        favorites = favorites,
                         favoriteIds = favoriteIds,
                         onEvent = gitViewModel::onEvent,
                         modifier = Modifier.fillMaxSize()
                     )
-                    is GitUiState.Error -> ErrorScreen(
-                        retryAction = { gitViewModel.getrepos() },
-                        modifier = Modifier.fillMaxSize()
-                    )
+                } else {
+                    when (gitUiState) {
+                        is GitUiState.Loading -> LoadingScreen(modifier = Modifier.fillMaxSize())
+                        is GitUiState.Success -> ResultScreen(
+                            repo = gitUiState.repo,
+                            favoriteIds = favoriteIds,
+                            onEvent = gitViewModel::onEvent,
+                            modifier = Modifier.fillMaxSize()
+                        )
+
+                        is GitUiState.Error -> ErrorScreen(
+                            retryAction = { gitViewModel.searchRepo(textFieldState.text.toString()) },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
         }
