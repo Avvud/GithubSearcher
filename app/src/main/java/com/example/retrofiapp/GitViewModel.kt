@@ -62,7 +62,8 @@ class GitViewModel(private val dao: FavoriteRepositoryDao) : ViewModel() {
                         fullName = event.repo.fullName ?: "Unknown",
                         description = event.repo.description,
                         stars = event.repo.stars,
-                        forks = event.repo.forks
+                        forks = event.repo.forks,
+                        url = event.repo.url
                     )
                     dao.insertFavorite(entity)
                 }
