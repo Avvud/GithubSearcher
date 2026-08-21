@@ -106,22 +106,23 @@ fun RepoScreen(modifier: Modifier = Modifier) {
                 .padding(innerPadding),
             color = MaterialTheme.colorScheme.background
         ) {
-            val textFieldState =rememberTextFieldState()
-            Column() {
-                OutlinedTextField(
-                    value = gitViewModel.repoName,
-                    onValueChange = {gitViewModel.onRepoNameChange(it)},
-                    label = { Text("Label") }
-                )
-                Button(
-                    onClick = {
-                        gitViewModel.searchRepo(
-                            textFieldState.text.toString()
-                        )
+            Column{
+                    OutlinedTextField(
+                        value = gitViewModel.repoName,
+                        onValueChange = { gitViewModel.onRepoNameChange(it) },
+                        label = { Text("Label") },
+                        modifier=modifier.padding(horizontal = 16.dp)
+                    )
+                    Button(
+                        onClick = {
+                            gitViewModel.searchRepo(
+                            )
+                        },
+                        modifier=modifier.padding(horizontal = 16.dp)
+                    ) {
+                        Text("Search")
                     }
-                ) {
-                    Text("Search")
-                }
+
                 if (showFavorites) {
                     FavScreen(
                         favorites = favorites,
@@ -140,7 +141,7 @@ fun RepoScreen(modifier: Modifier = Modifier) {
                         )
 
                         is GitUiState.Error -> ErrorScreen(
-                            retryAction = { gitViewModel.searchRepo(textFieldState.text.toString()) },
+                            retryAction = { gitViewModel.searchRepo() },
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -191,17 +192,23 @@ fun ResultScreen(
     onEvent: (GitEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(repo.items) { item ->
-            RepoCard(
-                repo = item,
-                isFavorite = favoriteIds.contains(item.id),
-                onEvent = onEvent
-            )
+    if (repo.items.isEmpty()) {
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Text("No repositories available")
+        }
+    } else {
+        LazyColumn(
+            modifier = modifier,
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(repo.items) { item ->
+                RepoCard(
+                    repo = item,
+                    isFavorite = favoriteIds.contains(item.id),
+                    onEvent = onEvent
+                )
+            }
         }
     }
 }
