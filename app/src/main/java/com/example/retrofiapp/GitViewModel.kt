@@ -1,6 +1,5 @@
 package com.example.retrofiapp
 
-import android.util.Log.e
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -16,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
-import java.io.IOException
 
 sealed interface GitUiState {
     data class Success(val repo: GitResponse) : GitUiState
@@ -44,10 +42,10 @@ class GitViewModel(private val dao: FavoriteRepositoryDao) : ViewModel() {
     }
 
     init {
-        searchRepo(repoName)
+        searchRepo()
     }
 
-    fun searchRepo(toString: String) {
+    fun searchRepo() {
         viewModelScope.launch {
             gitUiState = GitUiState.Loading
             gitUiState = try {
