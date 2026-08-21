@@ -1,11 +1,11 @@
 package com.example.retrofiapp
 
+import android.util.Log.e
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import coil.network.HttpException
 import com.example.retrofiapp.Data.FavoriteRepositoryDao
 import com.example.retrofiapp.Data.FavoriteRepositoryEntity
 import com.example.retrofiapp.Data.GitApi
@@ -15,11 +15,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import okio.IOException
+import retrofit2.HttpException
+import java.io.IOException
 
 sealed interface GitUiState {
     data class Success(val repo: GitResponse) : GitUiState
-    object Error : GitUiState
+    data class Error(val error: HttpException) : GitUiState
     object Loading : GitUiState
 }
 
@@ -35,23 +36,30 @@ class GitViewModel(private val dao: FavoriteRepositoryDao) : ViewModel() {
             initialValue = emptyList()
         )
 
-    init {
-        getrepos()
+    var repoName by mutableStateOf("kotlin")
+        private set
+
+    fun onRepoNameChange(value: String) {
+        repoName = value
     }
 
-    fun getrepos() {
+    init {
+        searchRepo(repoName)
+    }
+
+    fun searchRepo(toString: String) {
         viewModelScope.launch {
             gitUiState = GitUiState.Loading
             gitUiState = try {
-                val repolist = GitApi.retrofitService.getrepo("android")
+                val repolist = GitApi.retrofitService.getrepo(repoName)
                 GitUiState.Success(repolist)
-            } catch (_: IOException) {
-                GitUiState.Error
-            } catch (_: HttpException) {
-                GitUiState.Error
+            } catch (e: HttpException) {
+                GitUiState.Error(e)
             }
         }
     }
+
+
 
     fun onEvent(event: GitEvent) {
         when (event) {

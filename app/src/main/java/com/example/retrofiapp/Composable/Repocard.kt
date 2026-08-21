@@ -1,9 +1,6 @@
 package com.example.retrofiapp.Composable
 
-import android.R.attr.text
-import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
