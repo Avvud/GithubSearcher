@@ -9,7 +9,7 @@ import coil.network.HttpException
 import com.example.retrofiapp.Data.FavoriteRepositoryDao
 import com.example.retrofiapp.Data.FavoriteRepositoryEntity
 import com.example.retrofiapp.Data.GitApi
-import com.example.retrofiapp.Data.GitEvent
+import com.example.retrofiapp.Model.GitEvent
 import com.example.retrofiapp.Model.GitResponse
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,7 +43,7 @@ class GitViewModel(private val dao: FavoriteRepositoryDao) : ViewModel() {
         viewModelScope.launch {
             gitUiState = GitUiState.Loading
             gitUiState = try {
-                val repolist = GitApi.retrofitService.getrepo("animals")
+                val repolist = GitApi.retrofitService.getrepo("android")
                 GitUiState.Success(repolist)
             } catch (_: IOException) {
                 GitUiState.Error
@@ -71,6 +71,10 @@ class GitViewModel(private val dao: FavoriteRepositoryDao) : ViewModel() {
                 viewModelScope.launch {
                     dao.deleteFavoriteById(event.repo.id)
                 }
+            }
+            is GitEvent.RetrieveRepo -> {
+                // This is actually not needed as favorites is a StateFlow
+                // but we handle it if requested.
             }
         }
     }
