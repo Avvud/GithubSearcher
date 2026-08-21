@@ -12,6 +12,7 @@ data class GitRepo(
     @SerializedName("full_name") val fullName: String?, // Example of matching field name
     val description: String?,
     @SerializedName("stargazers_count") val stars: Int,
-    val forks: Int
+    val forks: Int,
+    //@SerializedName("html_url")val url: String
 
 )
