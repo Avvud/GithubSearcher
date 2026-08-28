@@ -24,7 +24,7 @@ import com.example.retrofiapp.presentation.components.RepoCard
 @Composable
 fun RepoScreen(
     modifier: Modifier = Modifier,
-    viewModel: GitViewModel = viewModel()
+    viewModel: GitViewModel = viewModel(factory = GitViewModel.Factory)
 ) {
     val gitUiState = viewModel.gitUiState
     val favorites by viewModel.favorites.collectAsState()

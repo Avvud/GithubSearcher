@@ -4,7 +4,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.retrofiapp.ServiceLocator
 import com.example.retrofiapp.domain.model.GitRepo
 import com.example.retrofiapp.domain.usecase.*
@@ -13,14 +16,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class GitViewModel : ViewModel() {
-
-    private val repository = ServiceLocator.gitRepository
-
-    private val searchRepositoriesUseCase = SearchRepositoriesUseCase(repository)
-    private val getFavoriteReposUseCase = GetFavoriteReposUseCase(repository)
-    private val addFavoriteRepoUseCase = AddFavoriteRepoUseCase(repository)
-    private val removeFavoriteRepoUseCase = RemoveFavoriteRepoUseCase(repository)
+class GitViewModel(
+    private val searchRepositoriesUseCase: SearchRepositoriesUseCase,
+    getFavoriteReposUseCase: GetFavoriteReposUseCase,
+    private val addFavoriteRepoUseCase: AddFavoriteRepoUseCase,
+    private val removeFavoriteRepoUseCase: RemoveFavoriteRepoUseCase
+) : ViewModel() {
 
     var gitUiState: GitUiState by mutableStateOf(GitUiState.Loading)
         private set
@@ -69,6 +70,20 @@ class GitViewModel : ViewModel() {
             }
             is GitEvent.RetrieveRepo -> {
                 // Not needed
+            }
+        }
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val repository = ServiceLocator.gitRepository
+                GitViewModel(
+                    searchRepositoriesUseCase = SearchRepositoriesUseCase(repository),
+                    getFavoriteReposUseCase = GetFavoriteReposUseCase(repository),
+                    addFavoriteRepoUseCase = AddFavoriteRepoUseCase(repository),
+                    removeFavoriteRepoUseCase = RemoveFavoriteRepoUseCase(repository)
+                )
             }
         }
     }
